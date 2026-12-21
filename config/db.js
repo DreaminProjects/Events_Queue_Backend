@@ -1,17 +1,14 @@
-// Events_Queue_Ba.../config/db.js
-
 import mongoose from 'mongoose';
-import 'dotenv/config'; // Make sure this is imported to load .env variables
-
+let retryTimer;
 const connectDB = async () => {
+  if (mongoose.connection.readyState === 1 || mongoose.connection.readyState === 2) return;
+  if (!process.env.MONGO_URI) { console.error('[db] MONGO_URI is not set; API is up but database features are unavailable. Set MONGO_URI and restart.'); return; }
   try {
-    // Uses the MONGO_URI variable from your .env file
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log('MongoDB connected successfully!');
+    await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
+    console.log('[db] MongoDB connected successfully.');
   } catch (err) {
-    console.error(`MongoDB connection failed: ${err.message}`);
-    process.exit(1);
+    console.error(`[db] MongoDB connection failed: ${err.message}. Check MONGO_URI, Atlas user/password, and Atlas Network Access (allow 0.0.0.0/0 for Render). Retrying in 15s; /health reports db state.`);
+    clearTimeout(retryTimer); retryTimer = setTimeout(connectDB, 15000); retryTimer.unref?.();
   }
 };
-
 export default connectDB;

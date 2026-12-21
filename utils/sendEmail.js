@@ -97,7 +97,7 @@ export const sendPasswordResetSuccess = async (email, fullName) => {
             <p style="color: #64748b; margin: 0 0 24px 0; font-size: 16px; line-height: 1.6; text-align: center;">
               Hi ${fullName}, your password has been successfully reset. You can now log in with your new password.
             </p>
-            <a href="http://localhost:5173/login" style="display: block; background: #1e293b; color: white; text-decoration: none; padding: 14px 24px; border-radius: 8px; text-align: center; font-weight: 600;">
+            <a href="${(process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '')}/login" style="display: block; background: #1e293b; color: white; text-decoration: none; padding: 14px 24px; border-radius: 8px; text-align: center; font-weight: 600;">
               Go to Login
             </a>
           </div>

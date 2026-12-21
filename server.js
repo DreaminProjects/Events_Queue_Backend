@@ -6,6 +6,10 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 import 'dotenv/config';
 import connectDB from './config/db.js';
+import mongoose from 'mongoose';
+import rateLimit from 'express-rate-limit';
+import { corsOrigin, isOriginAllowed, healthPayload } from './config/cors.js';
+import { validateEnv } from './config/env.js';
 import authRoutes from './routes/authRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
 import productRoutes from './routes/productRoutes.js';
@@ -32,34 +36,44 @@ import configurePassport from './config/passport.js';
 import organizerRoutes from './routes/organizerRoutes.js';
 
 
-// Allow all origins (development). For production, replace this with a safe whitelist or use an env var.
 const corsOptions = {
-    origin: function (origin, callback) {
-        // Allow requests with no origin (e.g., Postman) and allow any browser origin
-        callback(null, true);
-    },
+    origin: corsOrigin(),
     methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
     credentials: true,
     optionsSuccessStatus: 204
 };
 
-// Initialize App and DB
-connectDB();
+// Validate env first (fail fast in production if MONGO_URI/JWT_SECRET missing)
+validateEnv();
 configurePassport();
 const app = express();
+app.set('trust proxy', 1); // Render sits behind a proxy
+app.disable('x-powered-by');
 
 
 // Middleware Setup
 // Use express.json() to parse incoming JSON data from the frontend
-app.use(express.json());
-// CORS middleware allows the React app (on a different port) to access this API
+app.use((req, res, next) => { // basic security headers, no extra dependency
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer', 'Cross-Origin-Resource-Policy': 'cross-origin' });
+  next();
+});
+app.use(express.json({ limit: '1mb' }));
 app.use(cors(corsOptions));
+app.get('/health', (req, res) => {
+  const payload = healthPayload({ readyState: mongoose.connection.readyState });
+  res.status(200).json(payload); // 200 even when DB is down so Render keeps the service up while it retries; check `ok`/`db`
+});
+app.get('/', (req, res) => res.json({ ok: true, service: 'eventqueue-backend', health: '/health' }));
 // Initialize Passport middleware
 app.use(passport.initialize());
 
 // Define Routes
 // All requests starting with /api/auth will be handled by authRoutes
-app.use('/api/auth', authRoutes);
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 100,
+  standardHeaders: 'draft-8', legacyHeaders: false,
+  message: { success: false, message: 'Too many requests, please try again later.' } });
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/venues', venueRoutes);
@@ -74,13 +88,22 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/refunds', refundRoutes);
 app.use('/api/recommendations', recommendationRoutes);
 
+app.use((req, res) => res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` }));
+// Central error handler (multer / JSON parse / unexpected errors)
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error('[error]', err);
+  const status = err.status || err.statusCode || (err.name === 'MulterError' ? 400 : 500);
+  res.status(status).json({ success: false, message: status < 500 ? err.message : 'Internal server error' });
+});
+
 // Start Server with Socket.io
 const PORT = process.env.PORT || 3000;
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
   cors: {
-    origin: "*",
+    origin: (origin, cb) => cb(null, isOriginAllowed(origin)),
     methods: ["GET", "POST"],
     credentials: true
   }
@@ -286,6 +309,7 @@ io.on('connection', (socket) => {
 });
 
 httpServer.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Server listening on port ${PORT}`);
+  connectDB(); // async after listen so /health answers (degraded) even if Atlas is unreachable
   console.log(`Socket.io enabled for real-time chat`);
 });

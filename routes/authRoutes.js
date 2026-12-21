@@ -5,6 +5,7 @@ import { signupSchema, loginSchema, forgotPasswordSchema, verifyCodeSchema, rese
 import { protect } from '../middleware/authMiddleware.js';
 import { uploadAvatar } from '../config/cloudinary.js';
 import generateToken from '../utils/generateToken.js';
+import { isGoogleConfigured } from '../config/passport.js';
 
 const router = express.Router();
 
@@ -20,12 +21,14 @@ router.post('/verify-code', validate(verifyCodeSchema), verifyCode);
 router.post('/reset-password', validate(resetPasswordSchema), resetPassword);
 router.post('/resend-code', validate(forgotPasswordSchema), resendCode);
 
-// Google OAuth routes
-router.get('/google', passport.authenticate('google', {
+// Google OAuth routes (503 when not configured, instead of crashing)
+const requireGoogle = (req, res, next) => isGoogleConfigured() ? next()
+  : res.status(503).json({ success: false, message: 'Google sign-in is not configured on this server.' });
+router.get('/google', requireGoogle, passport.authenticate('google', {
   scope: ['profile', 'email']
 }));
 
-router.get('/google/callback',
+router.get('/google/callback', requireGoogle,
   passport.authenticate('google', {
     session: false,
     failureRedirect: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?error=google_auth_failed`

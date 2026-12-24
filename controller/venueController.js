@@ -66,7 +66,6 @@ export const getVenues = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -92,7 +91,6 @@ export const getFeaturedVenues = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -116,7 +114,6 @@ export const getVenueTypes = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -144,7 +141,6 @@ export const getVenue = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -254,11 +250,10 @@ export const createVenue = async (req, res) => {
       data: { venue },
     });
   } catch (error) {
-    console.error('Create venue error:', error);
+    console.error('Create venue error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -283,7 +278,7 @@ export const updateVenue = async (req, res) => {
       if (venue.image) {
         const publicId = getPublicIdFromUrl(venue.image);
         if (publicId) {
-          await deleteImage(publicId).catch(err => console.error('Error deleting old image:', err));
+          await deleteImage(publicId).catch(err => console.error('Error deleting old image:', err?.name || 'Error'));
         }
       }
       req.body.image = req.file.path;
@@ -303,7 +298,6 @@ export const updateVenue = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -326,7 +320,7 @@ export const deleteVenue = async (req, res) => {
     if (venue.image) {
       const publicId = getPublicIdFromUrl(venue.image);
       if (publicId) {
-        await deleteImage(publicId).catch(err => console.error('Error deleting image:', err));
+        await deleteImage(publicId).catch(err => console.error('Error deleting image:', err?.name || 'Error'));
       }
     }
 
@@ -334,7 +328,7 @@ export const deleteVenue = async (req, res) => {
       for (const img of venue.images) {
         const publicId = getPublicIdFromUrl(img);
         if (publicId) {
-          await deleteImage(publicId).catch(err => console.error('Error deleting image:', err));
+          await deleteImage(publicId).catch(err => console.error('Error deleting image:', err?.name || 'Error'));
         }
       }
     }
@@ -349,7 +343,6 @@ export const deleteVenue = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -388,7 +381,7 @@ export const getAllVenuesAdmin = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -433,7 +426,7 @@ export const approveVenue = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -463,7 +456,7 @@ export const toggleVenueStatus = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -493,7 +486,7 @@ export const toggleVenueFeatured = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -527,7 +520,7 @@ export const checkAvailability = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -655,11 +648,10 @@ export const bookVenue = async (req, res) => {
       data: { booking },
     });
   } catch (error) {
-    console.error('Book venue error:', error);
+    console.error('Book venue error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -694,11 +686,10 @@ export const getMyVenueBookings = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Get my venue bookings error:', error);
+    console.error('Get my venue bookings error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -732,11 +723,10 @@ export const getVenueBooking = async (req, res) => {
       data: { booking },
     });
   } catch (error) {
-    console.error('Get venue booking error:', error);
+    console.error('Get venue booking error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -772,11 +762,10 @@ export const getAllVenueBookingsAdmin = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Get all venue bookings admin error:', error);
+    console.error('Get all venue bookings admin error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };

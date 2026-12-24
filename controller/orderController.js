@@ -34,7 +34,7 @@ export const getMyOrders = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -70,7 +70,7 @@ export const getOrder = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -97,7 +97,7 @@ export const trackOrder = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -168,7 +168,7 @@ export const cancelOrder = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -234,7 +234,7 @@ export const getAllOrders = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -317,7 +317,7 @@ export const updateOrderStatus = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -364,7 +364,7 @@ export const getOrderStats = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };

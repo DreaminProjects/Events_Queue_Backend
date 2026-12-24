@@ -57,11 +57,10 @@ export const getCommunities = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Get communities error:', error);
+    console.error('Get communities error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -108,11 +107,10 @@ export const getCommunity = async (req, res) => {
       data: { community: communityObj },
     });
   } catch (error) {
-    console.error('Get community error:', error);
+    console.error('Get community error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -145,11 +143,10 @@ export const createCommunity = async (req, res) => {
       data: { community },
     });
   } catch (error) {
-    console.error('Create community error:', error);
+    console.error('Create community error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -202,11 +199,10 @@ export const updateCommunity = async (req, res) => {
       data: { community },
     });
   } catch (error) {
-    console.error('Update community error:', error);
+    console.error('Update community error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -243,11 +239,10 @@ export const joinCommunity = async (req, res) => {
       data: { memberCount: community.memberCount },
     });
   } catch (error) {
-    console.error('Join community error:', error);
+    console.error('Join community error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -281,11 +276,10 @@ export const leaveCommunity = async (req, res) => {
       message: 'Left community successfully',
     });
   } catch (error) {
-    console.error('Leave community error:', error);
+    console.error('Leave community error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -330,11 +324,10 @@ export const createPost = async (req, res) => {
       data: { post: community.posts[0] },
     });
   } catch (error) {
-    console.error('Create post error:', error);
+    console.error('Create post error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -377,11 +370,10 @@ export const togglePostLike = async (req, res) => {
       data: { likes: post.likes.length, isLiked: likeIndex === -1 },
     });
   } catch (error) {
-    console.error('Toggle post like error:', error);
+    console.error('Toggle post like error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -425,11 +417,10 @@ export const addPostComment = async (req, res) => {
       data: { comments: post.comments },
     });
   } catch (error) {
-    console.error('Add comment error:', error);
+    console.error('Add comment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -462,11 +453,10 @@ export const getMyCommunities = async (req, res) => {
       data: { communities: communitiesWithStatus },
     });
   } catch (error) {
-    console.error('Get my communities error:', error);
+    console.error('Get my communities error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -521,11 +511,10 @@ export const getCommunitiesByCategory = async (req, res) => {
       data: { communitiesByCategory },
     });
   } catch (error) {
-    console.error('Get communities by category error:', error);
+    console.error('Get communities by category error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -564,11 +553,10 @@ export const getCommunityPosts = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Get community posts error:', error);
+    console.error('Get community posts error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -619,11 +607,10 @@ export const updatePost = async (req, res) => {
       data: { post },
     });
   } catch (error) {
-    console.error('Update post error:', error);
+    console.error('Update post error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -671,11 +658,10 @@ export const deletePost = async (req, res) => {
       message: 'Post deleted successfully',
     });
   } catch (error) {
-    console.error('Delete post error:', error);
+    console.error('Delete post error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -732,11 +718,10 @@ export const deleteComment = async (req, res) => {
       message: 'Comment deleted successfully',
     });
   } catch (error) {
-    console.error('Delete comment error:', error);
+    console.error('Delete comment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -787,11 +772,10 @@ export const manageModerator = async (req, res) => {
       data: { moderators: community.moderators },
     });
   } catch (error) {
-    console.error('Manage moderator error:', error);
+    console.error('Manage moderator error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -842,11 +826,10 @@ export const getGroupChat = async (req, res) => {
       data: { groupChat },
     });
   } catch (error) {
-    console.error('Get group chat error:', error);
+    console.error('Get group chat error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -922,11 +905,10 @@ export const sendMessage = async (req, res) => {
       data: { message: sentMessage },
     });
   } catch (error) {
-    console.error('Send message error:', error);
+    console.error('Send message error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -985,11 +967,10 @@ export const getChatMessages = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Get chat messages error:', error);
+    console.error('Get chat messages error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -1047,11 +1028,10 @@ export const editMessage = async (req, res) => {
       data: { message },
     });
   } catch (error) {
-    console.error('Edit message error:', error);
+    console.error('Edit message error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -1111,11 +1091,10 @@ export const deleteMessage = async (req, res) => {
       message: 'Message deleted successfully',
     });
   } catch (error) {
-    console.error('Delete message error:', error);
+    console.error('Delete message error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -1179,11 +1158,10 @@ export const addReaction = async (req, res) => {
       data: { reactions: message.reactions },
     });
   } catch (error) {
-    console.error('Add reaction error:', error);
+    console.error('Add reaction error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -1234,11 +1212,10 @@ export const markMessagesAsRead = async (req, res) => {
       message: 'Messages marked as read',
     });
   } catch (error) {
-    console.error('Mark messages as read error:', error);
+    console.error('Mark messages as read error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };

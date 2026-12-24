@@ -7,7 +7,7 @@ const connectDB = async () => {
     await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
     console.log('[db] MongoDB connected successfully.');
   } catch (err) {
-    console.error(`[db] MongoDB connection failed: ${err.message}. Check MONGO_URI, Atlas user/password, and Atlas Network Access (allow 0.0.0.0/0 for Render). Retrying in 15s; /health reports db state.`);
+    console.error(`[db] MongoDB connection failed (${err?.name || 'Error'}). Check MONGO_URI, Atlas credentials, and Atlas Network Access (allow 0.0.0.0/0 for Render). Retrying in 15s; /health reports db state.`);
     clearTimeout(retryTimer); retryTimer = setTimeout(connectDB, 15000); retryTimer.unref?.();
   }
 };

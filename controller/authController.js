@@ -52,7 +52,6 @@ export const signup = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -103,7 +102,6 @@ export const login = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -133,7 +131,6 @@ export const getMe = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -184,7 +181,6 @@ export const forgotPassword = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -236,7 +232,6 @@ export const verifyCode = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -290,7 +285,6 @@ export const resetPassword = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -354,7 +348,6 @@ export const getMyTickets = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -401,7 +394,6 @@ export const resendCode = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -450,11 +442,10 @@ export const updateProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Update profile error:', error);
+    console.error('Update profile error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };

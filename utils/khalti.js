@@ -65,8 +65,6 @@ export const initiateKhaltiPayment = async ({
     payload.merchant_extra = merchantExtra;
   }
 
-  console.log('Khalti Payment Initiation Payload:', JSON.stringify(payload, null, 2));
-  console.log('Khalti API URL:', config.url);
 
   try {
     const response = await fetch(config.url, {
@@ -76,7 +74,6 @@ export const initiateKhaltiPayment = async ({
     });
 
     const data = await response.json();
-    console.log('Khalti Initiation Response:', data);
 
     if (!response.ok) {
       throw new Error(data.detail || data.message || 'Failed to initiate Khalti payment');
@@ -84,7 +81,7 @@ export const initiateKhaltiPayment = async ({
 
     return data;
   } catch (error) {
-    console.error('Khalti payment initiation error:', error);
+    console.error('Khalti payment initiation error:', error?.name || 'Error');
     throw error;
   }
 };
@@ -93,7 +90,6 @@ export const initiateKhaltiPayment = async ({
 export const verifyKhaltiPayment = async (pidx) => {
   const config = getConfig();
 
-  console.log('Verifying Khalti payment with pidx:', pidx);
 
   try {
     const response = await fetch(config.lookupUrl, {
@@ -103,7 +99,6 @@ export const verifyKhaltiPayment = async (pidx) => {
     });
 
     const data = await response.json();
-    console.log('Khalti Lookup Response:', data);
 
     if (!response.ok) {
       throw new Error(data.detail || data.message || 'Failed to verify Khalti payment');
@@ -111,7 +106,7 @@ export const verifyKhaltiPayment = async (pidx) => {
 
     return data;
   } catch (error) {
-    console.error('Khalti verification error:', error);
+    console.error('Khalti verification error:', error?.name || 'Error');
     throw error;
   }
 };

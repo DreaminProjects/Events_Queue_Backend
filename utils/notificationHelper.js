@@ -32,12 +32,11 @@ export const createAndEmitNotification = async (io, data) => {
     // Emit to specific user via socket
     if (io) {
       io.to(`user_${data.recipient}`).emit('notification', populatedNotification);
-      console.log(`Notification sent to user_${data.recipient}`);
     }
 
     return populatedNotification;
   } catch (error) {
-    console.error('Create notification error:', error);
+    console.error('Create notification error:', error?.name || 'Error');
     throw error;
   }
 };
@@ -62,7 +61,7 @@ export const createBulkNotifications = async (io, notificationsData) => {
 
     return notifications;
   } catch (error) {
-    console.error('Create bulk notifications error:', error);
+    console.error('Create bulk notifications error:', error?.name || 'Error');
     throw error;
   }
 };

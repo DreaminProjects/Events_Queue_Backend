@@ -50,7 +50,7 @@ export const getProductReviews = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -116,7 +116,7 @@ export const createReview = async (req, res) => {
     }
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -159,7 +159,7 @@ export const updateReview = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -199,7 +199,7 @@ export const deleteReview = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -220,7 +220,7 @@ export const getMyReviews = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -250,7 +250,7 @@ export const markReviewHelpful = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };

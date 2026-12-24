@@ -47,11 +47,10 @@ export const getBlogs = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Get blogs error:', error);
+    console.error('Get blogs error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -81,11 +80,10 @@ export const getBlog = async (req, res) => {
       data: { blog },
     });
   } catch (error) {
-    console.error('Get blog error:', error);
+    console.error('Get blog error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -134,11 +132,10 @@ export const createBlog = async (req, res) => {
       data: { blog },
     });
   } catch (error) {
-    console.error('Create blog error:', error);
+    console.error('Create blog error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -199,11 +196,10 @@ export const updateBlog = async (req, res) => {
       data: { blog },
     });
   } catch (error) {
-    console.error('Update blog error:', error);
+    console.error('Update blog error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -237,11 +233,10 @@ export const deleteBlog = async (req, res) => {
       message: 'Blog deleted successfully',
     });
   } catch (error) {
-    console.error('Delete blog error:', error);
+    console.error('Delete blog error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -275,11 +270,10 @@ export const toggleLike = async (req, res) => {
       data: { likes: blog.likes.length, isLiked: likeIndex === -1 },
     });
   } catch (error) {
-    console.error('Toggle like error:', error);
+    console.error('Toggle like error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -314,11 +308,10 @@ export const addComment = async (req, res) => {
       data: { comments: blog.comments },
     });
   } catch (error) {
-    console.error('Add comment error:', error);
+    console.error('Add comment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -349,11 +342,10 @@ export const getMyBlogs = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Get my blogs error:', error);
+    console.error('Get my blogs error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };

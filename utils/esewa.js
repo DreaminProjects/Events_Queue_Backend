@@ -22,12 +22,9 @@ const getConfig = () => {
 // Generate HMAC SHA256 signature for eSewa
 export const generateEsewaSignature = (message) => {
   const secretKey = process.env.ESEWA_SECRET_KEY;
-  console.log('Generating signature for message:', message);
-  console.log('Using secret key:', secretKey);
   const hmac = crypto.createHmac('sha256', secretKey);
   hmac.update(message);
   const signature = hmac.digest('base64');
-  console.log('Generated signature:', signature);
   return signature;
 };
 
@@ -87,7 +84,7 @@ export const verifyEsewaPayment = async (transactionUuid, totalAmount) => {
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('eSewa verification error:', error);
+    console.error('eSewa verification error:', error?.name || 'Error');
     throw error;
   }
 };
@@ -98,7 +95,7 @@ export const decodeEsewaResponse = (encodedData) => {
     const decoded = Buffer.from(encodedData, 'base64').toString('utf-8');
     return JSON.parse(decoded);
   } catch (error) {
-    console.error('Error decoding eSewa response:', error);
+    console.error('Error decoding eSewa response:', error?.name || 'Error');
     return null;
   }
 };

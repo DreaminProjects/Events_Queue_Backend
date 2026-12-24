@@ -95,7 +95,6 @@ export const getEvents = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -121,7 +120,6 @@ export const getFeaturedEvents = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -144,7 +142,6 @@ export const getTrendingEvents = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -169,7 +166,6 @@ export const getEventsByCategory = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -192,7 +188,6 @@ export const getCategoryCounts = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -221,7 +216,6 @@ export const getEvent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -235,6 +229,10 @@ export const createEvent = async (req, res) => {
       ...req.body,
       organizer: req.user._id,
     };
+    // Never trust client-supplied moderation/ownership fields: an organizer
+    // must not approve or feature their own event.
+    for (const f of ['isApproved', 'approvedBy', 'approvedAt', 'isFeatured', 'attendees', 'views', 'shares', 'slug']) delete eventData[f];
+    if (req.user.role !== 'admin') delete eventData.status;
 
     // Parse ticketTypes if it's a string (from FormData)
     if (typeof eventData.ticketTypes === 'string') {
@@ -253,11 +251,6 @@ export const createEvent = async (req, res) => {
     // Parse isFree boolean
     if (typeof eventData.isFree === 'string') {
       eventData.isFree = eventData.isFree === 'true';
-    }
-
-    // Parse isApproved boolean
-    if (typeof eventData.isApproved === 'string') {
-      eventData.isApproved = eventData.isApproved === 'true';
     }
 
     // Parse totalCapacity to number
@@ -342,7 +335,7 @@ export const createEvent = async (req, res) => {
       data: { event },
     });
   } catch (error) {
-    console.error('Create event error:', error);
+    console.error('Create event error:', error?.name || 'Error');
 
     // Handle mongoose validation errors
     if (error.name === 'ValidationError') {
@@ -357,7 +350,6 @@ export const createEvent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -386,6 +378,8 @@ export const updateEvent = async (req, res) => {
 
     // Prepare update data with parsing (same as createEvent)
     const updateData = { ...req.body };
+    for (const f of ['isApproved', 'approvedBy', 'approvedAt', 'organizer', 'attendees', 'views', 'shares', 'slug']) delete updateData[f];
+    if (req.user.role !== 'admin') { delete updateData.isFeatured; delete updateData.status; }
 
     // Parse ticketTypes if it's a string (from FormData)
     if (typeof updateData.ticketTypes === 'string') {
@@ -438,7 +432,7 @@ export const updateEvent = async (req, res) => {
       if (event.image) {
         const publicId = getPublicIdFromUrl(event.image);
         if (publicId) {
-          await deleteImage(publicId).catch(err => console.error('Error deleting old image:', err));
+          await deleteImage(publicId).catch(err => console.error('Error deleting old image:', err?.name || 'Error'));
         }
       }
       // Cloudinary returns the URL in req.file.path
@@ -456,11 +450,10 @@ export const updateEvent = async (req, res) => {
       data: { event },
     });
   } catch (error) {
-    console.error('Update event error:', error);
+    console.error('Update event error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -491,7 +484,7 @@ export const deleteEvent = async (req, res) => {
     if (event.image) {
       const publicId = getPublicIdFromUrl(event.image);
       if (publicId) {
-        await deleteImage(publicId).catch(err => console.error('Error deleting image:', err));
+        await deleteImage(publicId).catch(err => console.error('Error deleting image:', err?.name || 'Error'));
       }
     }
 
@@ -505,7 +498,6 @@ export const deleteEvent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -557,7 +549,6 @@ export const bookEvent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -593,7 +584,7 @@ export const getMyEvents = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -638,7 +629,7 @@ export const getOrganizerStats = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -691,7 +682,7 @@ export const getOrganizerBookings = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -729,7 +720,7 @@ export const getAllEventsAdmin = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -776,7 +767,7 @@ export const approveEvent = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -807,7 +798,7 @@ export const rejectEvent = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -868,7 +859,7 @@ export const getAdminStats = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -905,7 +896,7 @@ export const getAllUsers = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -937,7 +928,7 @@ export const updateUserRole = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -999,11 +990,10 @@ export const getAllEventBookings = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Get all event bookings error:', error);
+    console.error('Get all event bookings error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };

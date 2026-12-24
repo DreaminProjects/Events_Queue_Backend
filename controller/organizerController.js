@@ -29,9 +29,13 @@ export const submitOrganizerRequest = async (req, res) => {
       });
     }
 
+    const { organizationName, organizationType, description, website, socialMedia,
+      previousExperience, expectedEventsPerMonth, eventCategories } = req.body;
     const organizerRequest = await OrganizerRequest.create({
       user: userId,
-      ...req.body,
+      organizationName, organizationType, description, website, socialMedia,
+      previousExperience, expectedEventsPerMonth, eventCategories,
+      status: 'pending',
     });
 
     res.status(201).json({
@@ -42,7 +46,7 @@ export const submitOrganizerRequest = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -61,7 +65,7 @@ export const getMyOrganizerRequest = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -97,7 +101,7 @@ export const getAllOrganizerRequests = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -161,7 +165,7 @@ export const approveOrganizerRequest = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -219,7 +223,7 @@ export const rejectOrganizerRequest = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -236,7 +240,7 @@ export const getPendingRequestsCount = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };

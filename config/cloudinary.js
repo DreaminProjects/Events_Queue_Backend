@@ -13,12 +13,6 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// Log Cloudinary config status (without exposing secrets)
-console.log('Cloudinary configured:', {
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME ? 'Set' : 'Missing',
-  api_key: process.env.CLOUDINARY_API_KEY ? 'Set' : 'Missing',
-  api_secret: process.env.CLOUDINARY_API_SECRET ? 'Set' : 'Missing',
-});
 
 // Storage configuration for events
 const eventStorage = new CloudinaryStorage({
@@ -60,25 +54,70 @@ const avatarStorage = new CloudinaryStorage({
   },
 });
 
+// Storage configuration for blog cover images (own folder, not events)
+const blogStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'eventqueue/blogs',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+    transformation: [{ width: 1200, height: 630, crop: 'fill', quality: 'auto' }],
+  },
+});
+
+// Storage configuration for community cover/avatar/post/chat images
+const communityStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'eventqueue/community',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+    transformation: [{ width: 1200, height: 800, crop: 'limit', quality: 'auto' }],
+  },
+});
+
+// Only accept real image MIME types before Cloudinary sees the file;
+// allowed_formats alone trusts the extension.
+const imageFileFilter = (req, file, cb) => {
+  if (/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) return cb(null, true);
+  const err = new Error('Only JPEG, PNG, WebP or GIF images are allowed');
+  err.status = 400;
+  return cb(err);
+};
+
 // Multer upload instances
 export const uploadEventImage = multer({
+  fileFilter: imageFileFilter,
   storage: eventStorage,
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
 });
 
 export const uploadProductImage = multer({
+  fileFilter: imageFileFilter,
   storage: productStorage,
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 
 export const uploadVenueImage = multer({
+  fileFilter: imageFileFilter,
   storage: venueStorage,
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 
 export const uploadAvatar = multer({
+  fileFilter: imageFileFilter,
   storage: avatarStorage,
   limits: { fileSize: 2 * 1024 * 1024 }, // 2MB limit
+});
+
+export const uploadBlogImage = multer({
+  fileFilter: imageFileFilter,
+  storage: blogStorage,
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+});
+
+export const uploadCommunityImage = multer({
+  fileFilter: imageFileFilter,
+  storage: communityStorage,
+  limits: { fileSize: 5 * 1024 * 1024, files: 2 },
 });
 
 // Helper function to delete image from Cloudinary
@@ -87,7 +126,7 @@ export const deleteImage = async (publicId) => {
     const result = await cloudinary.uploader.destroy(publicId);
     return result;
   } catch (error) {
-    console.error('Error deleting image from Cloudinary:', error);
+    console.error('Error deleting image from Cloudinary:', error?.name || 'Error');
     throw error;
   }
 };

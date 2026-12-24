@@ -114,12 +114,6 @@ export const initiateEventPayment = async (req, res) => {
       };
       await payment.save();
 
-      console.log('Khalti Payment Response:', khaltiResponse);
-      console.log('Payment saved with Khalti data:', {
-        paymentId: payment._id,
-        pidx: payment.khalti.pidx,
-        purchaseOrderId: payment.khalti.purchaseOrderId,
-      });
 
       return res.status(200).json({
         success: true,
@@ -141,8 +135,6 @@ export const initiateEventPayment = async (req, res) => {
       failureUrl: `${frontendUrl}/payment/failure?type=event`,
     });
 
-    console.log('eSewa Payment Payload:', esewaPayload);
-    console.log('eSewa URL:', getEsewaPaymentUrl());
 
     res.status(200).json({
       success: true,
@@ -155,11 +147,10 @@ export const initiateEventPayment = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Initiate event payment error:', error);
+    console.error('Initiate event payment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -169,33 +160,23 @@ export const initiateEventPayment = async (req, res) => {
 // @access  Public (called from frontend after eSewa redirect)
 export const verifyEventPayment = async (req, res) => {
   try {
-    console.log('=== verifyEventPayment called ===');
-    console.log('Request query:', req.query);
-    console.log('Request body:', req.body);
 
     // eSewa v1 sends data as query parameters
     const { oid: transaction_uuid, amt: total_amount, refId: transaction_code } = req.query;
 
     if (!transaction_uuid) {
-      console.log('No transaction UUID provided');
       return res.status(400).json({
         success: false,
         message: 'Payment data is required',
       });
     }
 
-    console.log('Transaction UUID:', transaction_uuid);
-    console.log('Total Amount:', total_amount);
-    console.log('Reference ID:', transaction_code);
     // Find payment record
-    console.log('Looking for payment with transaction_uuid:', transaction_uuid);
     const payment = await Payment.findOne({
       'esewa.transactionUuid': transaction_uuid,
     });
-    console.log('Found payment:', payment);
 
     if (!payment) {
-      console.log('Payment record not found!');
       return res.status(404).json({
         success: false,
         message: 'Payment record not found',
@@ -207,18 +188,15 @@ export const verifyEventPayment = async (req, res) => {
     try {
       const verification = await verifyEsewaPayment(transaction_uuid, total_amount, transaction_code);
       verified = verification.success;
-      console.log('eSewa verification result:', verification);
     } catch (verifyError) {
-      console.error('eSewa verification error:', verifyError);
+      console.error('eSewa verification error:', verifyError?.name || 'Error');
       // In test mode, allow if verification fails
       if (process.env.ESEWA_ENVIRONMENT === 'test') {
-        console.log('Allowing payment in test mode due to verification error');
         verified = true;
       }
     }
 
     if (verified) {
-      console.log('Payment verified! Updating records...');
 
       // Update payment status
       payment.status = 'completed';
@@ -226,18 +204,15 @@ export const verifyEventPayment = async (req, res) => {
       payment.paidAt = new Date();
       payment.gatewayResponse = { oid: transaction_uuid, amt: total_amount, refId: transaction_code };
       await payment.save();
-      console.log('Payment record updated');
 
       // Update event booking
       const event = await Event.findById(payment.referenceId);
-      console.log('Event found:', event ? event.title : 'null');
 
       if (event) {
         // Update ticket sold count
         const ticket = event.ticketTypes.find(t => t.name === payment.metadata.ticketType);
         if (ticket) {
           ticket.sold = (ticket.sold || 0) + payment.metadata.quantity;
-          console.log('Ticket sold count updated:', ticket.sold);
         }
 
         // Add to attendees
@@ -252,16 +227,13 @@ export const verifyEventPayment = async (req, res) => {
         });
 
         await event.save();
-        console.log('Event updated with new attendee');
 
         // Add to user's booked events
         const userUpdate = await User.findByIdAndUpdate(payment.user, {
           $push: { bookedEvents: event._id },
         }, { new: true });
-        console.log('User booked events updated:', userUpdate?.bookedEvents);
       }
 
-      console.log('Payment verification complete - returning success');
 
       // Send notification to user
       const io = req.app.get('io');
@@ -302,11 +274,10 @@ export const verifyEventPayment = async (req, res) => {
       message: 'Payment verification failed',
     });
   } catch (error) {
-    console.error('Verify event payment error:', error);
+    console.error('Verify event payment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -427,12 +398,6 @@ export const initiateOrderPayment = async (req, res) => {
       };
       await payment.save();
 
-      console.log('Khalti Order Payment Response:', khaltiResponse);
-      console.log('Order payment saved with Khalti data:', {
-        paymentId: payment._id,
-        pidx: payment.khalti.pidx,
-        purchaseOrderId: payment.khalti.purchaseOrderId,
-      });
 
       return res.status(200).json({
         success: true,
@@ -468,11 +433,10 @@ export const initiateOrderPayment = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Initiate order payment error:', error);
+    console.error('Initiate order payment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -585,11 +549,10 @@ export const verifyOrderPayment = async (req, res) => {
       message: 'Payment verification failed',
     });
   } catch (error) {
-    console.error('Verify order payment error:', error);
+    console.error('Verify order payment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -674,12 +637,6 @@ export const initiateVenuePayment = async (req, res) => {
       };
       await payment.save();
 
-      console.log('Khalti Venue Payment Response:', khaltiResponse);
-      console.log('Venue payment saved with Khalti data:', {
-        paymentId: payment._id,
-        pidx: payment.khalti.pidx,
-        purchaseOrderId: payment.khalti.purchaseOrderId,
-      });
 
       return res.status(200).json({
         success: true,
@@ -714,11 +671,10 @@ export const initiateVenuePayment = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Initiate venue payment error:', error);
+    console.error('Initiate venue payment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -814,11 +770,10 @@ export const verifyVenuePayment = async (req, res) => {
       message: 'Payment verification failed',
     });
   } catch (error) {
-    console.error('Verify venue payment error:', error);
+    console.error('Verify venue payment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -837,11 +792,9 @@ export const verifyKhaltiPaymentCallback = async (req, res) => {
       });
     }
 
-    console.log('Verifying Khalti payment:', { pidx, type });
 
     // Lookup payment status from Khalti
     const khaltiResponse = await verifyKhaltiPayment(pidx);
-    console.log('Khalti lookup response:', khaltiResponse);
 
     // Find payment record by pidx
     const payment = await Payment.findOne({
@@ -849,8 +802,7 @@ export const verifyKhaltiPaymentCallback = async (req, res) => {
     });
 
     if (!payment) {
-      console.error('Payment not found for pidx:', pidx);
-      console.log('Searching for payment with pidx in database...');
+      console.error('Payment not found for Khalti lookup');
 
       // Debug: Check if any payment exists with this pidx in transactionId or other fields
       const debugPayment = await Payment.findOne({
@@ -861,7 +813,6 @@ export const verifyKhaltiPaymentCallback = async (req, res) => {
       });
 
       if (debugPayment) {
-        console.log('Found payment with alternate lookup:', debugPayment._id);
       }
 
       return res.status(404).json({
@@ -1000,11 +951,10 @@ export const verifyKhaltiPaymentCallback = async (req, res) => {
       status: khaltiResponse.status,
     });
   } catch (error) {
-    console.error('Khalti verification error:', error);
+    console.error('Khalti verification error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -1014,8 +964,6 @@ export const verifyKhaltiPaymentCallback = async (req, res) => {
 // @access  Private
 export const completePendingEventPayment = async (req, res) => {
   try {
-    console.log('=== completePendingEventPayment called ===');
-    console.log('User ID:', req.user._id);
 
     // Find the most recent initiated payment for this user
     const payment = await Payment.findOne({
@@ -1024,7 +972,6 @@ export const completePendingEventPayment = async (req, res) => {
       status: 'initiated',
     }).sort({ createdAt: -1 });
 
-    console.log('Found pending payment:', payment);
 
     if (!payment) {
       return res.status(404).json({
@@ -1042,7 +989,6 @@ export const completePendingEventPayment = async (req, res) => {
       });
     }
 
-    console.log('Marking payment as completed (fallback)...');
 
     // Update payment status
     payment.status = 'completed';
@@ -1050,18 +996,15 @@ export const completePendingEventPayment = async (req, res) => {
     payment.paidAt = new Date();
     payment.gatewayResponse = { note: 'Completed via fallback - eSewa data not received' };
     await payment.save();
-    console.log('Payment record updated');
 
     // Update event booking
     const event = await Event.findById(payment.referenceId);
-    console.log('Event found:', event ? event.title : 'null');
 
     if (event) {
       // Update ticket sold count
       const ticket = event.ticketTypes.find(t => t.name === payment.metadata.ticketType);
       if (ticket) {
         ticket.sold = (ticket.sold || 0) + payment.metadata.quantity;
-        console.log('Ticket sold count updated:', ticket.sold);
       }
 
       // Add to attendees
@@ -1076,16 +1019,13 @@ export const completePendingEventPayment = async (req, res) => {
       });
 
       await event.save();
-      console.log('Event updated with new attendee');
 
       // Add to user's booked events
       const userUpdate = await User.findByIdAndUpdate(payment.user, {
         $push: { bookedEvents: event._id },
       }, { new: true });
-      console.log('User booked events updated:', userUpdate?.bookedEvents);
     }
 
-    console.log('Fallback payment completion successful');
     return res.status(200).json({
       success: true,
       message: 'Payment completed successfully',
@@ -1097,11 +1037,10 @@ export const completePendingEventPayment = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Complete pending payment error:', error);
+    console.error('Complete pending payment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -1111,8 +1050,6 @@ export const completePendingEventPayment = async (req, res) => {
 // @access  Private
 export const completePendingOrderPayment = async (req, res) => {
   try {
-    console.log('=== completePendingOrderPayment called ===');
-    console.log('User ID:', req.user._id);
 
     // Find the most recent initiated order payment for this user
     const payment = await Payment.findOne({
@@ -1121,7 +1058,6 @@ export const completePendingOrderPayment = async (req, res) => {
       status: 'initiated',
     }).sort({ createdAt: -1 });
 
-    console.log('Found pending order payment:', payment);
 
     if (!payment) {
       return res.status(404).json({
@@ -1139,7 +1075,6 @@ export const completePendingOrderPayment = async (req, res) => {
       });
     }
 
-    console.log('Marking order payment as completed (fallback)...');
 
     // Update payment status
     payment.status = 'completed';
@@ -1147,7 +1082,6 @@ export const completePendingOrderPayment = async (req, res) => {
     payment.paidAt = new Date();
     payment.gatewayResponse = { note: 'Completed via fallback - eSewa data not received' };
     await payment.save();
-    console.log('Payment record updated');
 
     // Update order
     const order = await Order.findById(payment.referenceId);
@@ -1165,9 +1099,7 @@ export const completePendingOrderPayment = async (req, res) => {
         });
       }
     }
-    console.log('Order updated:', order?._id);
 
-    console.log('Fallback order payment completion successful');
     return res.status(200).json({
       success: true,
       message: 'Payment completed successfully',
@@ -1180,11 +1112,10 @@ export const completePendingOrderPayment = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Complete pending order payment error:', error);
+    console.error('Complete pending order payment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -1194,8 +1125,6 @@ export const completePendingOrderPayment = async (req, res) => {
 // @access  Private
 export const completePendingVenuePayment = async (req, res) => {
   try {
-    console.log('=== completePendingVenuePayment called ===');
-    console.log('User ID:', req.user._id);
 
     // Find the most recent initiated venue payment for this user
     const payment = await Payment.findOne({
@@ -1204,7 +1133,6 @@ export const completePendingVenuePayment = async (req, res) => {
       status: 'initiated',
     }).sort({ createdAt: -1 });
 
-    console.log('Found pending venue payment:', payment);
 
     if (!payment) {
       return res.status(404).json({
@@ -1222,7 +1150,6 @@ export const completePendingVenuePayment = async (req, res) => {
       });
     }
 
-    console.log('Marking venue payment as completed (fallback)...');
 
     // Update payment status
     payment.status = 'completed';
@@ -1230,7 +1157,6 @@ export const completePendingVenuePayment = async (req, res) => {
     payment.paidAt = new Date();
     payment.gatewayResponse = { note: 'Completed via fallback - eSewa data not received' };
     await payment.save();
-    console.log('Payment record updated');
 
     // Update venue booking
     const booking = await VenueBooking.findByIdAndUpdate(
@@ -1243,9 +1169,7 @@ export const completePendingVenuePayment = async (req, res) => {
       },
       { new: true }
     );
-    console.log('Venue booking updated:', booking?._id);
 
-    console.log('Fallback venue payment completion successful');
     return res.status(200).json({
       success: true,
       message: 'Payment completed successfully',
@@ -1257,11 +1181,10 @@ export const completePendingVenuePayment = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Complete pending venue payment error:', error);
+    console.error('Complete pending venue payment error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -1298,7 +1221,7 @@ export const getMyPayments = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -1350,7 +1273,7 @@ export const getAllPayments = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };

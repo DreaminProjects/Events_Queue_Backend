@@ -15,11 +15,10 @@ export const getRecommendedEvents = async (req, res) => {
     // For non-logged in users, show trending/popular events
     return getTrendingEvents(req, res, limit);
   } catch (error) {
-    console.error('Error getting recommended events:', error);
+    console.error('Error getting recommended events:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Failed to get recommended events',
-      error: error.message
     });
   }
 };
@@ -90,11 +89,10 @@ const getPersonalizedRecommendations = async (req, res, userId, limit) => {
       }
     });
   } catch (error) {
-    console.error('Error getting personalized recommendations:', error);
+    console.error('Error getting personalized recommendations:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Failed to get personalized recommendations',
-      error: error.message
     });
   }
 };
@@ -176,11 +174,10 @@ const getTrendingEvents = async (req, res, limit) => {
       }
     });
   } catch (error) {
-    console.error('Error getting trending events:', error);
+    console.error('Error getting trending events:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Failed to get trending events',
-      error: error.message
     });
   }
 };
@@ -330,7 +327,7 @@ const findSimilarEvents = async (preferences, excludeEventIds, limit) => {
 
     return topEvents;
   } catch (error) {
-    console.error('Error finding similar events:', error);
+    console.error('Error finding similar events:', error?.name || 'Error');
     return [];
   }
 };
@@ -389,11 +386,10 @@ export const getUserRecommendationInsights = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error getting recommendation insights:', error);
+    console.error('Error getting recommendation insights:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Failed to get recommendation insights',
-      error: error.message
     });
   }
 };

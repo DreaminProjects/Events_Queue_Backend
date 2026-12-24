@@ -1,7 +1,10 @@
 import express from 'express';
 import passport from 'passport';
 import { signup, login, getMe, getMyTickets, forgotPassword, verifyCode, resetPassword, resendCode, updateProfile } from '../controller/authController.js';
-import { signupSchema, loginSchema, forgotPasswordSchema, verifyCodeSchema, resetPasswordSchema, validate } from '../validators/auth.validator.js';
+import { signupSchema, loginSchema, forgotPasswordSchema, verifyCodeSchema, resetPasswordSchema } from '../validators/auth.validator.js';
+import { validate } from '../middleware/validate.js';
+import { uploadLimiter } from '../middleware/rateLimiters.js';
+import { profileSchema } from '../validators/common.validator.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { uploadAvatar } from '../config/cloudinary.js';
 import generateToken from '../utils/generateToken.js';
@@ -13,7 +16,7 @@ router.post('/signup', validate(signupSchema), signup);
 router.post('/login', validate(loginSchema), login);
 router.get('/me', protect, getMe);
 router.get('/my-tickets', protect, getMyTickets);
-router.put('/profile', protect, uploadAvatar.single('avatar'), updateProfile);
+router.put('/profile', protect, uploadLimiter, uploadAvatar.single('avatar'), validate(profileSchema), updateProfile);
 
 // Password reset routes
 router.post('/forgot-password', validate(forgotPasswordSchema), forgotPassword);

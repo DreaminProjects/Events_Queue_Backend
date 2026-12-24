@@ -61,7 +61,7 @@ export const sendVerificationCode = async (email, code) => {
     await transporter.sendMail(mailOptions);
     return true;
   } catch (error) {
-    console.error('Email sending failed:', error);
+    console.error('Email sending failed:', error?.name || 'Error');
     return false;
   }
 };
@@ -116,7 +116,7 @@ export const sendPasswordResetSuccess = async (email, fullName) => {
     await transporter.sendMail(mailOptions);
     return true;
   } catch (error) {
-    console.error('Email sending failed:', error);
+    console.error('Email sending failed:', error?.name || 'Error');
     return false;
   }
 };

@@ -52,7 +52,6 @@ export const getProducts = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -74,7 +73,6 @@ export const getFeaturedProducts = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -98,7 +96,6 @@ export const getProductCategories = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -125,7 +122,6 @@ export const getProduct = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -203,11 +199,10 @@ export const createProduct = async (req, res) => {
       data: { product },
     });
   } catch (error) {
-    console.error('Create product error:', error);
+    console.error('Create product error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -232,7 +227,7 @@ export const updateProduct = async (req, res) => {
       if (product.image) {
         const publicId = getPublicIdFromUrl(product.image);
         if (publicId) {
-          await deleteImage(publicId).catch(err => console.error('Error deleting old image:', err));
+          await deleteImage(publicId).catch(err => console.error('Error deleting old image:', err?.name || 'Error'));
         }
       }
       req.body.image = req.file.path;
@@ -252,7 +247,6 @@ export const updateProduct = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -275,7 +269,7 @@ export const deleteProduct = async (req, res) => {
     if (product.image) {
       const publicId = getPublicIdFromUrl(product.image);
       if (publicId) {
-        await deleteImage(publicId).catch(err => console.error('Error deleting image:', err));
+        await deleteImage(publicId).catch(err => console.error('Error deleting image:', err?.name || 'Error'));
       }
     }
 
@@ -283,7 +277,7 @@ export const deleteProduct = async (req, res) => {
       for (const img of product.images) {
         const publicId = getPublicIdFromUrl(img);
         if (publicId) {
-          await deleteImage(publicId).catch(err => console.error('Error deleting image:', err));
+          await deleteImage(publicId).catch(err => console.error('Error deleting image:', err?.name || 'Error'));
         }
       }
     }
@@ -298,7 +292,6 @@ export const deleteProduct = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message,
     });
   }
 };
@@ -336,7 +329,7 @@ export const getAllProductsAdmin = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -366,7 +359,7 @@ export const toggleProductStatus = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };
@@ -396,7 +389,7 @@ export const toggleFeatured = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'Internal server error',
     });
   }
 };

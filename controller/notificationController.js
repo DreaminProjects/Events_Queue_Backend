@@ -31,11 +31,10 @@ export const getNotifications = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Get notifications error:', error);
+    console.error('Get notifications error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -64,11 +63,10 @@ export const markAsRead = async (req, res) => {
       data: { notification }
     });
   } catch (error) {
-    console.error('Mark as read error:', error);
+    console.error('Mark as read error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -88,11 +86,10 @@ export const markAllAsRead = async (req, res) => {
       message: 'All notifications marked as read'
     });
   } catch (error) {
-    console.error('Mark all as read error:', error);
+    console.error('Mark all as read error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -121,11 +118,10 @@ export const deleteNotification = async (req, res) => {
       message: 'Notification deleted'
     });
   } catch (error) {
-    console.error('Delete notification error:', error);
+    console.error('Delete notification error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -145,11 +141,10 @@ export const getUnreadCount = async (req, res) => {
       data: { count }
     });
   } catch (error) {
-    console.error('Get unread count error:', error);
+    console.error('Get unread count error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -157,12 +152,6 @@ export const getUnreadCount = async (req, res) => {
 // Helper function to create and emit notification
 export const createNotification = async (io, notificationData) => {
   try {
-    console.log('📤 Creating notification for user:', notificationData.recipient);
-    console.log('📤 Notification data:', {
-      type: notificationData.type,
-      title: notificationData.title,
-      message: notificationData.message
-    });
 
     const notification = await Notification.create(notificationData);
     const populatedNotification = await Notification.findById(notification._id)
@@ -172,17 +161,14 @@ export const createNotification = async (io, notificationData) => {
     if (io) {
       const room = `user_${notificationData.recipient}`;
       const socketsInRoom = await io.in(room).allSockets();
-      console.log(`📡 Emitting to room "${room}". Sockets in room:`, socketsInRoom.size);
 
       io.to(room).emit('notification', populatedNotification);
-      console.log(`✅ Notification emitted to ${room}:`, populatedNotification.title);
     } else {
-      console.warn('⚠️  Socket.IO instance not available!');
     }
 
     return populatedNotification;
   } catch (error) {
-    console.error('❌ Create notification error:', error);
+    console.error('❌ Create notification error:', error?.name || 'Error');
     throw error;
   }
 };
@@ -208,11 +194,10 @@ export const testNotification = async (req, res) => {
       data: { notification }
     });
   } catch (error) {
-    console.error('Test notification error:', error);
+    console.error('Test notification error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };

@@ -7,7 +7,8 @@ import { Server } from 'socket.io';
 import 'dotenv/config';
 import connectDB from './config/db.js';
 import mongoose from 'mongoose';
-import rateLimit from 'express-rate-limit';
+import { authLimiter } from './middleware/rateLimiters.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { corsOrigin, isOriginAllowed, healthPayload } from './config/cors.js';
 import { validateEnv } from './config/env.js';
 import authRoutes from './routes/authRoutes.js';
@@ -70,9 +71,6 @@ app.use(passport.initialize());
 
 // Define Routes
 // All requests starting with /api/auth will be handled by authRoutes
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 100,
-  standardHeaders: 'draft-8', legacyHeaders: false,
-  message: { success: false, message: 'Too many requests, please try again later.' } });
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/products', productRoutes);
@@ -88,14 +86,8 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/refunds', refundRoutes);
 app.use('/api/recommendations', recommendationRoutes);
 
-app.use((req, res) => res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` }));
-// Central error handler (multer / JSON parse / unexpected errors)
-// eslint-disable-next-line no-unused-vars
-app.use((err, req, res, next) => {
-  console.error('[error]', err);
-  const status = err.status || err.statusCode || (err.name === 'MulterError' ? 400 : 500);
-  res.status(status).json({ success: false, message: status < 500 ? err.message : 'Internal server error' });
-});
+app.use(notFound);
+app.use(errorHandler);
 
 // Start Server with Socket.io
 const PORT = process.env.PORT || 3000;
@@ -136,15 +128,17 @@ app.set('io', io);
 
 // Socket.io connection handler
 io.on('connection', (socket) => {
-  console.log(`User connected: ${socket.user.fullName} (${socket.user._id})`);
 
   // Join user's personal notification room
   socket.join(`user_${socket.user._id}`);
-  console.log(`User ${socket.user._id} joined notification room`);
 
   // Join community chat room
   socket.on('join-community', async (communityId) => {
     try {
+      if (!/^[0-9a-fA-F]{24}$/.test(String(communityId))) {
+        socket.emit('error', { message: 'Invalid community' });
+        return;
+      }
       const community = await Community.findById(communityId);
 
       if (!community) {
@@ -163,7 +157,6 @@ io.on('connection', (socket) => {
       }
 
       socket.join(`community-${communityId}`);
-      console.log(`${socket.user.fullName} joined community ${communityId}`);
 
       // Notify others that user joined
       socket.to(`community-${communityId}`).emit('user-joined', {
@@ -174,7 +167,7 @@ io.on('connection', (socket) => {
         }
       });
     } catch (error) {
-      console.error('Join community error:', error);
+      console.error('Join community error:', error?.name || 'Error');
       socket.emit('error', { message: 'Failed to join community' });
     }
   });
@@ -182,7 +175,11 @@ io.on('connection', (socket) => {
   // Send message
   socket.on('send-message', async (data) => {
     try {
-      const { communityId, content } = data;
+      const { communityId, content } = data || {};
+      if (!/^[0-9a-fA-F]{24}$/.test(String(communityId)) || typeof content !== 'string' || !content.trim() || content.length > 5000) {
+        socket.emit('error', { message: 'Message must be between 1 and 5000 characters' });
+        return;
+      }
 
       const community = await Community.findById(communityId);
       if (!community) {
@@ -228,7 +225,7 @@ io.on('connection', (socket) => {
       });
 
     } catch (error) {
-      console.error('Send message error:', error);
+      console.error('Send message error:', error?.name || 'Error');
       socket.emit('error', { message: 'Failed to send message' });
     }
   });
@@ -236,9 +233,17 @@ io.on('connection', (socket) => {
   // Add reaction
   socket.on('add-reaction', async (data) => {
     try {
-      const { communityId, messageId, emoji } = data;
+      const { communityId, messageId, emoji } = data || {};
+      if (!/^[0-9a-fA-F]{24}$/.test(String(communityId)) || typeof emoji !== 'string' || !emoji || emoji.length > 16) {
+        socket.emit('error', { message: 'Invalid reaction' });
+        return;
+      }
 
       const community = await Community.findById(communityId);
+      if (!community || !community.groupChat) {
+        socket.emit('error', { message: 'Chat not found' });
+        return;
+      }
       const groupChat = await GroupChat.findById(community.groupChat);
 
       if (!groupChat) {
@@ -274,13 +279,14 @@ io.on('connection', (socket) => {
       });
 
     } catch (error) {
-      console.error('Add reaction error:', error);
+      console.error('Add reaction error:', error?.name || 'Error');
       socket.emit('error', { message: 'Failed to add reaction' });
     }
   });
 
   // User is typing
   socket.on('typing', (communityId) => {
+    if (!socket.rooms.has(`community-${communityId}`)) return;
     socket.to(`community-${communityId}`).emit('user-typing', {
       user: {
         _id: socket.user._id,
@@ -291,6 +297,7 @@ io.on('connection', (socket) => {
 
   // User stopped typing
   socket.on('stop-typing', (communityId) => {
+    if (!socket.rooms.has(`community-${communityId}`)) return;
     socket.to(`community-${communityId}`).emit('user-stop-typing', {
       userId: socket.user._id
     });
@@ -299,12 +306,10 @@ io.on('connection', (socket) => {
   // Leave community
   socket.on('leave-community', (communityId) => {
     socket.leave(`community-${communityId}`);
-    console.log(`${socket.user.fullName} left community ${communityId}`);
   });
 
   // Disconnect
   socket.on('disconnect', () => {
-    console.log(`User disconnected: ${socket.user.fullName}`);
   });
 });
 

@@ -19,6 +19,9 @@ import {
 } from '../controller/venueController.js';
 import { protect, authorize } from '../middleware/authMiddleware.js';
 import { uploadVenueImage } from '../config/cloudinary.js';
+import { validate } from '../middleware/validate.js';
+import { uploadLimiter, writeLimiter } from '../middleware/rateLimiters.js';
+import { idParam } from '../validators/common.validator.js';
 
 const router = express.Router();
 
@@ -30,22 +33,21 @@ router.get('/types', getVenueTypes);
 // User routes - MUST come before /:id routes
 router.get('/bookings/my', protect, getMyVenueBookings);
 router.get('/bookings/:id', protect, getVenueBooking);
-router.post('/:id/book', protect, bookVenue);
+router.post('/:id/book', protect, writeLimiter, validate(idParam(), 'params'), bookVenue);
 
-// Public routes with :id parameter - MUST come after specific routes
-router.get('/:id', getVenue);
-router.get('/:id/availability', checkAvailability);
-
-// Admin routes
+// Admin specific routes before '/:id' or they are captured as a venue id
 router.get('/admin/all', protect, authorize('admin'), getAllVenuesAdmin);
 router.get('/admin/bookings', protect, authorize('admin'), getAllVenueBookingsAdmin);
 
-router.post('/', protect, authorize('admin'), uploadVenueImage.single('image'), createVenue);
-router.put('/:id', protect, authorize('admin'), uploadVenueImage.single('image'), updateVenue);
-router.delete('/:id', protect, authorize('admin'), deleteVenue);
-router.put('/:id/approve', protect, authorize('admin'), approveVenue);
-router.put('/:id/toggle-status', protect, authorize('admin'), toggleVenueStatus);
-router.put('/:id/toggle-featured', protect, authorize('admin'), toggleVenueFeatured);
+router.get('/:id', validate(idParam(), 'params'), getVenue);
+router.get('/:id/availability', validate(idParam(), 'params'), checkAvailability);
+
+router.post('/', protect, authorize('admin'), uploadLimiter, uploadVenueImage.single('image'), createVenue);
+router.put('/:id', protect, authorize('admin'), uploadLimiter, validate(idParam(), 'params'), uploadVenueImage.single('image'), updateVenue);
+router.delete('/:id', protect, authorize('admin'), validate(idParam(), 'params'), deleteVenue);
+router.put('/:id/approve', protect, authorize('admin'), validate(idParam(), 'params'), approveVenue);
+router.put('/:id/toggle-status', protect, authorize('admin'), validate(idParam(), 'params'), toggleVenueStatus);
+router.put('/:id/toggle-featured', protect, authorize('admin'), validate(idParam(), 'params'), toggleVenueFeatured);
 
 
 export default router;

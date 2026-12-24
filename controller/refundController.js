@@ -140,11 +140,10 @@ export const requestRefund = async (req, res) => {
       data: populatedRefund
     });
   } catch (error) {
-    console.error('Request refund error:', error);
+    console.error('Request refund error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -180,11 +179,10 @@ export const getMyRefunds = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Get my refunds error:', error);
+    console.error('Get my refunds error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -234,11 +232,10 @@ export const getAllRefunds = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Get all refunds error:', error);
+    console.error('Get all refunds error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -316,11 +313,10 @@ export const approveRefund = async (req, res) => {
       data: refund
     });
   } catch (error) {
-    console.error('Approve refund error:', error);
+    console.error('Approve refund error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -395,11 +391,10 @@ export const rejectRefund = async (req, res) => {
       data: refund
     });
   } catch (error) {
-    console.error('Reject refund error:', error);
+    console.error('Reject refund error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -460,11 +455,10 @@ export const processRefund = async (req, res) => {
       data: refund
     });
   } catch (error) {
-    console.error('Process refund error:', error);
+    console.error('Process refund error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -501,11 +495,10 @@ export const getRefundStats = async (req, res) => {
       data: stats
     });
   } catch (error) {
-    console.error('Get refund stats error:', error);
+    console.error('Get refund stats error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };

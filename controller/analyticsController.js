@@ -134,11 +134,10 @@ export const getAdminAnalytics = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Analytics error:', error);
+    console.error('Analytics error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -207,11 +206,10 @@ export const getEventAnalytics = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Event analytics error:', error);
+    console.error('Event analytics error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
@@ -279,11 +277,10 @@ export const getOrderAnalytics = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Order analytics error:', error);
+    console.error('Order analytics error:', error?.name || 'Error');
     res.status(500).json({
       success: false,
       message: 'Server error',
-      error: error.message
     });
   }
 };
